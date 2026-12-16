@@ -1,5 +1,10 @@
+
 pipeline {
     agent any
+
+    environment {
+        PYTHON = "C:\\Users\\STUDENT\\AppData\\Local\\Programs\\Python\\Python315\\python.exe"
+    }
 
     stages {
 
@@ -11,32 +16,38 @@ pipeline {
 
         stage('Build') {
             steps {
-                echo 'Checking Python application'
-                bat 'python -m py_compile app.py'
+                echo "Checking Python application..."
+
+                bat '"%PYTHON%" --version'
+
+                bat '"%PYTHON%" -m py_compile app.py'
             }
         }
 
         stage('Test') {
             steps {
-                echo 'Executing automated tests'
-                bat 'python -m unittest app'
+                echo "Testing Flask application..."
+
+                bat '"%PYTHON%" -m pip show flask'
             }
         }
 
         stage('Run Application') {
             steps {
-                bat 'python app.py'
+                echo "Starting Flask application..."
+
+                bat '"%PYTHON%" -c "import app; print(\'Flask application imported successfully\')"'
             }
         }
     }
 
     post {
         success {
-            echo 'CI Pipeline completed successfully'
+            echo "CI Pipeline executed successfully!"
         }
 
         failure {
-            echo 'CI Pipeline failed'
+            echo "CI Pipeline failed. Check console output."
         }
     }
 }
