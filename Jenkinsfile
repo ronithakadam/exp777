@@ -4,11 +4,6 @@ pipeline {
 
     environment {
         PYTHON = "C:\\Users\\STUDENT\\AppData\\Local\\Programs\\Python\\Python315\\python.exe"
-
-        DOCKER = "C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe"
-
-        REGISTRY = "localhost:5000"
-        IMAGE_NAME = "student-demo-app"
     }
 
     stages {
@@ -38,35 +33,25 @@ pipeline {
 
         stage('3. Test Application') {
             steps {
-                echo "Testing Flask installation..."
+                echo "Checking Flask installation..."
 
                 bat '"%PYTHON%" -m pip show flask'
 
+                echo "Testing Flask import..."
+
                 bat '"%PYTHON%" -c "import flask; print(\'Flask installed successfully\')"'
 
-                echo "Testing application import..."
+                echo "Testing application..."
 
                 bat '"%PYTHON%" -c "import app; print(\'Application imported successfully\')"'
             }
         }
 
-        stage('4. Build Docker Image') {
+        stage('4. Run Application') {
             steps {
-                echo "Building Docker image..."
+                echo "Starting Flask application..."
 
-                bat '"%DOCKER%" build -t %REGISTRY%/%IMAGE_NAME%:%BUILD_NUMBER% -t %REGISTRY%/%IMAGE_NAME%:latest .'
-            }
-        }
-
-        stage('5. Push Docker Image') {
-            steps {
-                echo "Pushing versioned Docker image..."
-
-                bat '"%DOCKER%" push %REGISTRY%/%IMAGE_NAME%:%BUILD_NUMBER%'
-
-                echo "Pushing latest Docker image..."
-
-                bat '"%DOCKER%" push %REGISTRY%/%IMAGE_NAME%:latest'
+                bat '"%PYTHON%" -c "from app import app; print(\'Flask application is ready\')"'
             }
         }
     }
@@ -74,14 +59,14 @@ pipeline {
     post {
         success {
             echo "=================================="
-            echo "CI/CD PIPELINE EXECUTED SUCCESSFULLY!"
-            echo "Docker Image: ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER}"
+            echo "JENKINS PIPELINE SUCCESSFUL!"
+            echo "Python application built and tested."
             echo "=================================="
         }
 
         failure {
-            echo "CI/CD PIPELINE FAILED!"
-            echo "Please check the Console Output."
+            echo "JENKINS PIPELINE FAILED!"
+            echo "Check Console Output."
         }
     }
 }
